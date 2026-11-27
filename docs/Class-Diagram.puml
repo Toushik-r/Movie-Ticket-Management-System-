@@ -1,0 +1,147 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+hide empty members
+
+' ===== PEOPLE (3 levels: Person > Employee > Manager/Cashier) =====
+abstract class Person {
+  - name : String
+  - id : int
+  - contact : String
+  + getName() : String
+  + setContact(contact : String) : void
+  + {abstract} getRole() : String
+}
+
+class Customer {
+  + bookTicket(show : Show) : Booking
+  + bookTicket(show : Show, qty : int) : Booking
+  + cancelBooking(b : Booking) : void
+  + getRole() : String
+}
+
+abstract class Employee {
+  - salary : double
+  - designation : String
+  + {abstract} calculatePay() : double
+}
+
+class Manager {
+  - bonus : double
+  + calculatePay() : double
+  + addMovie(m : Movie) : void
+  + addShow(s : Show) : void
+  + getRole() : String
+}
+
+class Cashier {
+  - ticketsSold : int
+  + calculatePay() : double
+  + sellTicket(show : Show, qty : int) : Booking
+  + getRole() : String
+}
+
+Person <|-- Customer
+Person <|-- Employee
+Employee <|-- Manager
+Employee <|-- Cashier
+
+' ===== CORE =====
+class TicketManager {
+  - movies : List<Movie>
+  - shows : List<Show>
+  - bookings : List<Booking>
+  + searchMovie(title : String) : Movie
+  + getAvailableSeats(show : Show) : int
+  + addBooking(b : Booking) : void
+}
+
+class Movie {
+  - title : String
+  - genre : String
+  - duration : int
+}
+
+class Theater {
+  - hallNumber : int
+  - capacity : int
+}
+
+class Show {
+  - showTime : LocalDateTime
+  - basePrice : double
+  + isSeatAvailable(seat : String) : boolean
+}
+
+class Booking {
+  - bookingId : int
+  - bookingDate : LocalDateTime
+  - status : String
+  - totalAmount : double
+  + confirm() : void
+  + cancel() : void
+  + calculateTotal() : double
+}
+
+' ===== TICKETS =====
+abstract class Ticket {
+  - number : int
+  - seatNo : String
+  # basePrice : double
+  + {abstract} getPrice() : double
+}
+
+class StandardTicket {
+  + getPrice() : double
+}
+
+class VIPTicket {
+  - serviceCharge : double
+  + getPrice() : double
+}
+
+Ticket <|-- StandardTicket
+Ticket <|-- VIPTicket
+
+' ===== PAYMENT (3 levels: Payment > OnlinePayment > Card/Mobile) =====
+abstract class Payment {
+  # amount : double
+  + {abstract} pay() : boolean
+  + pay(amount : double) : boolean
+}
+
+class CashPayment {
+  + pay() : boolean
+}
+
+abstract class OnlinePayment {
+  - transactionId : String
+}
+
+class CardPayment {
+  - cardNumber : String
+  + pay() : boolean
+}
+
+class MobilePayment {
+  - walletNumber : String
+  + pay() : boolean
+}
+
+Payment <|-- CashPayment
+Payment <|-- OnlinePayment
+OnlinePayment <|-- CardPayment
+OnlinePayment <|-- MobilePayment
+
+' ===== RELATIONSHIPS =====
+Customer "1" -- "0..*" Booking : makes
+Cashier "1" -- "0..*" Booking : processes
+Booking "1" *-- "1..*" Ticket : contains
+Booking "0..*" -- "1" Show : for
+Booking "1" -- "1" Payment : paid by
+Movie "1" o-- "0..*" Show : has
+Theater "1" o-- "0..*" Show : hosts
+Manager "1" -- "1" TicketManager : uses
+TicketManager "1" o-- "0..*" Booking : stores
+
+@enduml
