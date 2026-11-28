@@ -23,7 +23,7 @@ public class Customer extends Person {
 
     public void cancelBooking(Booking booking) {
         if (booking.getCustomer() != this) {
-            throw new IllegalArgumentException("This is not your booking !!.");
+            throw new IllegalArgumentException("This booking does not belong to you.");
         }
         booking.cancel();
     }
